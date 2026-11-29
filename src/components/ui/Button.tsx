@@ -1,4 +1,5 @@
 import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/useTheme";
 import { useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text } from "react-native";
 
@@ -7,8 +8,7 @@ interface ButtonProps {
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  color?: 'primary' | 'secondary' | 'accent' | 'medium';
+  color?: "primary" | "secondary";
 }
 
 export const Button = ({
@@ -16,10 +16,9 @@ export const Button = ({
   onClick,
   loading = false,
   disabled = false,
-  size = 'md',
-  color = 'primary'
+  color = "primary",
 }: ButtonProps) => {
-
+  const theme = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -28,8 +27,8 @@ export const Button = ({
       useNativeDriver: true,
       speed: 20,
       bounciness: 10,
-    }).start()
-  }
+    }).start();
+  };
 
   const handlePressOut = () => {
     Animated.spring(scale, {
@@ -37,8 +36,8 @@ export const Button = ({
       useNativeDriver: true,
       speed: 20,
       bounciness: 10,
-    }).start()
-  }
+    }).start();
+  };
 
   return (
     <Pressable
@@ -46,61 +45,51 @@ export const Button = ({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
-      style={{ width: '100%' }}
+      style={{ width: "100%" }}
     >
       <Animated.View
         style={[
           styles.buttonContainer,
           { transform: [{ scale }] },
           disabled && styles.buttonDisabledContainer,
-          size === 'sm' && styles.buttonSmContainer,
-          size === 'lg' && styles.buttonLgContainer,
-          color === 'secondary' && styles.buttonSecondaryContainer,
-          color === 'accent' && styles.buttonAccentContainer,
-          color === 'medium' && styles.buttonMediumContainer,
+          { backgroundColor: color === "primary" ? theme.primary : theme.base200 },
+          { borderWidth: 2, borderColor: theme.primary },
         ]}
       >
-
         <Text
           style={[
             styles.buttonText,
-            size === 'sm' && styles.buttonSmText,
-            size === 'lg' && styles.buttonLgText,
-            color === 'secondary' && styles.buttonSecondaryText,
-            color === 'accent' && styles.buttonAccentText,
-            color === 'medium' && styles.buttonMediumText,
+            { color: color === "primary" ? theme.onSurfaceText : theme.primary },
           ]}
         >
-          {loading ? 'Cargando...' : text}
+          {loading ? "Cargando..." : text}
         </Text>
       </Animated.View>
     </Pressable>
-  )
-
-}
+  );
+};
 
 const styles = StyleSheet.create({
   buttonContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     minWidth: 120,
-    height: 45,
+    height: 50,
     backgroundColor: Colors.light.primary,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 16,
   },
   buttonText: {
-    color: Colors.light.primaryContent,
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
   },
   buttonDisabledContainer: {
     opacity: 0.5,
   },
   buttonSmContainer: {
     minWidth: 80,
-    height: 'auto',
+    height: "auto",
   },
   buttonSmText: {
     fontSize: 14,
@@ -115,20 +104,5 @@ const styles = StyleSheet.create({
   },
   buttonSecondaryContainer: {
     backgroundColor: Colors.light.secondary,
-  },
-  buttonSecondaryText: {
-    color: Colors.light.secondaryContent,
-  },
-  buttonAccentContainer: {
-    backgroundColor: Colors.light.accent,
-  },
-  buttonAccentText: {
-    color: Colors.light.accentContent,
-  },
-  buttonMediumContainer: {
-    backgroundColor: Colors.light.medium,
-  },
-  buttonMediumText: {
-    color: Colors.light.mediumContent,
   },
 });

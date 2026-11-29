@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Spacing } from "@/constants/theme";
+import { Colors, Spacing } from "@/constants/theme";
 import { Button } from "@/components/ui/Button";
 import { DatetimeInput } from "@/components/ui/DatetimeInput";
 import { Table, Column, FooterCell } from "@/components/ui/Table";
@@ -37,12 +37,12 @@ export default function ReportsScreen() {
   const [endDate, setEndDate] = useState<Date>(new Date(new Date().setHours(23, 59, 59, 999)));
   const [loading, setLoading] = useState<boolean>(false);
 
-  const { AlertContainer, showAlert } = useAlert()
+  const { AlertContainer, showAlert } = useAlert();
 
   useFocusEffect(
     useCallback(() => {
       setData([]);
-    }, [])
+    }, []),
   );
 
   const footer = useMemo<FooterCell[]>(() => {
@@ -63,9 +63,15 @@ export default function ReportsScreen() {
       setData(response);
     } catch (error) {
       if (error instanceof UsernameNotFoundError) {
-        showAlert("Error", "No se encontró el nombre de usuario. Por favor, ingrese su nombre de usuario en la pantalla de ajustes.");
+        showAlert(
+          "Error",
+          "No se encontró el nombre de usuario. Por favor, ingrese su nombre de usuario en la pantalla de ajustes.",
+        );
       } else if (error instanceof InvalidUsernameError) {
-        showAlert("Error", "Nombre de usuario inválido. Por favor, ingrese un nombre de usuario válido en la pantalla de ajustes.");
+        showAlert(
+          "Error",
+          "Nombre de usuario inválido. Por favor, ingrese un nombre de usuario válido en la pantalla de ajustes.",
+        );
       } else {
         console.error(error);
         showAlert("Error", "Error al obtener el reporte");
@@ -89,13 +95,7 @@ export default function ReportsScreen() {
         />
 
         <View style={styles.buttonContainer}>
-          <Button
-            text="Generar"
-            size="sm"
-            onClick={generateReport}
-            loading={loading}
-            disabled={loading}
-          />
+          <Button text="Generar" onClick={generateReport} loading={loading} disabled={loading} />
         </View>
 
         <ThemedView style={styles.listContainer}>
