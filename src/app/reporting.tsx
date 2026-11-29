@@ -7,7 +7,7 @@ import { Table, Column, FooterCell } from "@/components/ui/Table";
 import { getTransactions } from "@/services/recharge";
 import { Transaction } from "@/types/Transaction";
 import { InvalidUsernameError, UsernameNotFoundError } from "@/types/errors";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { formatDate } from "@/utils";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedView } from "@/components/ThemedView";

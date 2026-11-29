@@ -1,7 +1,7 @@
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { formatDate } from "@/utils";
-import DateTimePicker, { DateTimePickerChangeEvent } from "@expo/ui/datetimepicker";
+import { DatePickerDialog, Host } from "@expo/ui/jetpack-compose";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } from "react-native";
 
@@ -11,7 +11,6 @@ interface FieldProps {
   label: string;
   value: Date;
   onChange: (date: Date) => void;
-  includeTime?: boolean;
   style?: ViewStyle;
   inputStyle?: ViewStyle;
   inputTextStyle?: TextStyle;
@@ -22,7 +21,6 @@ const PickerField = ({
   label,
   value,
   onChange,
-  includeTime = false,
   style,
   inputStyle,
   inputTextStyle,
@@ -30,7 +28,6 @@ const PickerField = ({
 }: FieldProps) => {
   const [showAndroidPicker, setShowAndroidPicker] = useState(false);
 
-  const mode = includeTime ? 'datetime' : 'date';
   const colors = useTheme();
 
   return (
@@ -39,38 +36,28 @@ const PickerField = ({
       {Platform.OS === 'android' ? (
         <>
           <Pressable style={[styles.input, { backgroundColor: colors.base300 }, inputStyle]} onPress={() => setShowAndroidPicker(true)}>
-            <Text style={[styles.inputText, {color: colors.baseContent}, inputTextStyle]}>{formatDate(value, includeTime)}</Text>
+            <Text style={[styles.inputText, {color: colors.baseContent}, inputTextStyle]}>{formatDate(value)}</Text>
           </Pressable>
           {showAndroidPicker && (
-            <DateTimePicker
-              value={value}
-              mode={mode}
-              presentation="dialog"
-              onValueChange={(_event: DateTimePickerChangeEvent, selectedDate: Date) => {
-                setShowAndroidPicker(false);
-                const mexOffset = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
-                const mexicanDate = new Date(selectedDate.getTime() + mexOffset);
-                onChange(mexicanDate);
-              }}
-              onDismiss={() => setShowAndroidPicker(false)}
-              minimumDate={minDate}
-              timeZoneName="America/Mexico_City"
-            />
+            <Host
+              matchContents={{vertical: true}}
+              style={{width: '100%'}}
+            >
+              <DatePickerDialog
+                onDateSelected={(selectedDate: Date) => {
+                  const mexOffset = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
+                  const mexicanDate = new Date(selectedDate.getTime() + mexOffset);
+                  setShowAndroidPicker(false);
+                  onChange(mexicanDate);
+                }}
+                onDismissRequest={() => setShowAndroidPicker(false)}
+                selectableDates={{start: minDate}}
+                />
+            </Host>
           )}
         </>
       ) : (
-        <DateTimePicker
-          value={value}
-          mode={mode}
-          display="compact"
-          onValueChange={(_event: DateTimePickerChangeEvent, selectedDate: Date) => {
-            const mexOffset = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
-            const mexicanDate = new Date(selectedDate.getTime() + mexOffset);
-            onChange(mexicanDate);
-          }}
-          minimumDate={minDate}
-          timeZoneName="America/Mexico_City"
-        />
+        <Text>Not supported</Text>
       )}
     </View>
   );
@@ -83,7 +70,6 @@ interface SingleProps {
   label: string;
   value: Date;
   onChange: (date: Date) => void;
-  includeTime?: boolean;
   style?: ViewStyle;
   inputStyle?: ViewStyle;
   inputTextStyle?: TextStyle;
@@ -98,7 +84,6 @@ interface RangeProps {
   endValue: Date;
   onStartChange: (date: Date) => void;
   onEndChange: (date: Date) => void;
-  includeTime?: boolean;
   style?: ViewStyle;
   inputStyle?: ViewStyle;
   inputTextStyle?: TextStyle;
@@ -116,7 +101,6 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
       endValue,
       onStartChange,
       onEndChange,
-      includeTime,
       style,
       inputTextStyle,
       inputStyle,
@@ -128,7 +112,6 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
           label={startLabel}
           value={startValue}
           onChange={onStartChange}
-          includeTime={includeTime}
           style={styles.rangeField}
           inputStyle={inputStyle}
           inputTextStyle={inputTextStyle}
@@ -138,7 +121,6 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
           label={endLabel}
           value={endValue}
           onChange={onEndChange}
-          includeTime={includeTime}
           style={styles.rangeField}
           inputStyle={inputStyle}
           inputTextStyle={inputTextStyle}
@@ -148,13 +130,12 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
     );
   }
 
-  const { label, value, onChange, includeTime, style, inputStyle, inputTextStyle, minDate } = props;
+  const { label, value, onChange, style, inputStyle, inputTextStyle, minDate } = props;
   return (
     <PickerField
       label={label}
       value={value}
       onChange={onChange}
-      includeTime={includeTime}
       style={style}
       inputStyle={inputStyle}
       inputTextStyle={inputTextStyle}

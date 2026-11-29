@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } 
 import { formatDate } from "@/utils";
 import { Column, Table } from "@/components/ui/Table";
 import { ThemedView } from "@/components/ThemedView";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { useRouter } from "expo-router";
 
 export default function ScheduledRecharges() {
