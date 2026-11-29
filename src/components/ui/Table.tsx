@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { ReactNode, useMemo } from "react";
 import { FlatList, RefreshControlProps, StyleSheet, Text, View } from "react-native";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/useTheme";
@@ -6,7 +6,8 @@ import { useTheme } from "@/hooks/useTheme";
 export type Column<T> = {
   key: string;
   header: string;
-  render: (item: T) => string;
+  render: (item: T) => ReactNode;
+  flex?: number;
   minWidth?: number;
 };
 
@@ -34,11 +35,25 @@ export function Table<T>({
 }: TableProps<T>) {
   const theme = useTheme();
 
+  const isTextNode = (value: ReactNode): value is string | number | boolean =>
+    typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+
   const flexValues = useMemo(() => {
     return columns.map((col) => {
+      if (col.flex !== undefined) {
+        return col.flex;
+      }
+
       const maxDataLen = data.reduce((max, item) => {
-        return Math.max(max, col.render(item).length);
+        const value = col.render(item);
+
+        if (!isTextNode(value)) {
+          return max;
+        }
+
+        return Math.max(max, String(value).length);
       }, 0);
+
       return Math.max(1, col.header.length, maxDataLen);
     });
   }, [columns, data]);
@@ -49,14 +64,20 @@ export function Table<T>({
         row: {
           flexDirection: "row",
           paddingVertical: 12,
+          alignItems: "center",
         },
         bandedRow: {
           backgroundColor: theme.base200,
         },
         cell: {
-          textAlign: "center",
           color: theme.baseContent,
           paddingHorizontal: Spacing.two,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        cellText: {
+          textAlign: "center",
+          color: theme.baseContent,
         },
         stripe: {
           flexDirection: "row",
@@ -81,9 +102,17 @@ export function Table<T>({
   const renderItem = ({ item, index }: { item: T; index: number }) => (
     <View style={[styles.row, index % 2 !== 0 && styles.bandedRow]}>
       {columns.map((col, i) => (
-        <Text key={col.key} style={[styles.cell, { flex: flexValues[i], minWidth: col.minWidth }]}>
-          {col.render(item)}
-        </Text>
+        <View key={col.key} style={[styles.cell, { flex: flexValues[i], minWidth: col.minWidth }]}>
+          {(() => {
+            const value = col.render(item);
+
+            if (isTextNode(value)) {
+              return <Text style={styles.cellText}>{String(value)}</Text>;
+            }
+
+            return value;
+          })()}
+        </View>
       ))}
     </View>
   );

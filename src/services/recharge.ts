@@ -122,3 +122,107 @@ export const getScheduledRecharges = async (): Promise<ScheduledTransaction[]> =
   const data = await response.json() as ScheduledTransaction[]
   return data
 }
+
+const readRechargeResponse = async (response: Response): Promise<RechargeResponse> => {
+  try {
+    return await response.json() as RechargeResponse
+  } catch {
+    return {
+      code: 1,
+      message: 'Operación exitosa',
+    }
+  }
+}
+
+export const getScheduledRechargeById = async (id: string): Promise<ScheduledTransaction> => {
+  const username = await getUsername()
+  if (!username) {
+    throw new UsernameNotFoundError('Username not found')
+  }
+
+  const response = await fetch(`${API_URL}/scheduledTransactions/${id}`, {
+    method: 'GET',
+    headers: {
+      username: username,
+    },
+  })
+
+  if (response.status === 403) {
+    throw new InvalidUsernameError('Invalid username')
+  }
+
+  if (response.ok) {
+    const data = await response.json() as ScheduledTransaction
+    return data
+  }
+
+  const scheduledRecharges = await getScheduledRecharges()
+  const scheduledRecharge = scheduledRecharges.find((recharge) => recharge.id === id)
+
+  if (!scheduledRecharge) {
+    throw new Error('Error al obtener la recarga programada')
+  }
+
+  return scheduledRecharge
+}
+
+export const cancelScheduledRecharge = async (id: string): Promise<RechargeResponse> => {
+  const username = await getUsername()
+  if (!username) {
+    throw new UsernameNotFoundError('Username not found')
+  }
+
+  const response = await fetch(`${API_URL}/scheduledTransactions/${id}/cancel`, {
+    method: 'PATCH',
+    headers: {
+      username: username,
+    },
+  })
+
+  if (response.status === 403) {
+    throw new InvalidUsernameError('Invalid username')
+  }
+
+  if (response.ok) {
+    return readRechargeResponse(response)
+  }
+
+  const fallbackResponse = await fetch(`${API_URL}/scheduledTransactions/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      username: username,
+    },
+    body: JSON.stringify({ finished: true }),
+  })
+
+  if (!fallbackResponse.ok) {
+    throw new Error('Error al cancelar la recarga programada')
+  }
+
+  return readRechargeResponse(fallbackResponse)
+}
+
+export const deleteScheduledRecharge = async (id: string): Promise<RechargeResponse> => {
+  const username = await getUsername()
+  if (!username) {
+    throw new UsernameNotFoundError('Username not found')
+  }
+
+  const response = await fetch(`${API_URL}/scheduledTransactions/${id}`, {
+    method: 'DELETE',
+    headers: {
+      username: username,
+    },
+  })
+
+  if (response.status === 403) {
+    throw new InvalidUsernameError('Invalid username')
+  }
+
+  if (!response.ok) {
+    throw new Error('Error al eliminar la recarga programada')
+  }
+
+  return readRechargeResponse(response)
+}

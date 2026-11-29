@@ -34,6 +34,7 @@ export default function ExtraLayout() {
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="scheduled-recharges" options={{ title: 'Recargas Programadas' }} />
+      <Stack.Screen name="scheduled-recharges/[id]" options={{ title: 'Detalle de Recarga Programada' }} />
       <Stack.Screen name="settings" options={{ title: 'Ajustes' }} />
     </Stack>
   );
