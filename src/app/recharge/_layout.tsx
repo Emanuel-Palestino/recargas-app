@@ -8,10 +8,10 @@ import { useTheme } from "@/hooks/useTheme";
 import { ThemedView } from "@/components/ThemedView";
 
 const normalSteps = [
-  { name: "Número celular" },
-  { name: "Compañía telefónica" },
-  { name: "Monto de recarga" },
-  { name: "Resumen" },
+  { name: "¿A qué número?" },
+  { name: "Tipo de recarga" },
+  { name: "¿Cuánto quieres recargar?" },
+  { name: "Revisa tu recarga" },
 ];
 
 const scheduledSteps = [
@@ -63,10 +63,8 @@ export default function RechargeLayout() {
         keyboardShouldPersistTaps="handled"
         contentInset={safeAreaInsets}
       >
-        <ThemedView style={styles.container}>
-          <View>
-            <Stepper steps={steps} currentStep={currentStep} />
-          </View>
+        <ThemedView style={[styles.container]}>
+          <Stepper steps={steps} currentStep={currentStep} />
 
           <Slot />
         </ThemedView>
@@ -78,9 +76,10 @@ export default function RechargeLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    rowGap: Spacing.four,
+    rowGap: Spacing.five,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
+    paddingTop: Spacing.half,
+    paddingBottom: Spacing.three,
     justifyContent: "space-between",
   },
   scheduledBadge: {

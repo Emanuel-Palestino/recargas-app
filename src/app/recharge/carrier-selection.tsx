@@ -16,10 +16,6 @@ const carriers: { value: Carrier; image: any }[] = [
     image: require("@/assets/images/carrier_logos/att.png"),
   },
   {
-    value: Carrier.MOVISTAR,
-    image: require("@/assets/images/carrier_logos/movistar.png"),
-  },
-  {
     value: Carrier.BAIT,
     image: require("@/assets/images/carrier_logos/bait.png"),
   },

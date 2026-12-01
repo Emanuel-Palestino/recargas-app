@@ -45,7 +45,7 @@ export default function Settings() {
           label="Nombre de usuario"
           value={username}
           onChangeText={setUsername}
-          style={styles.inputGroup}
+          containerStyle={styles.inputGroup}
         />
 
         <ThemedView style={styles.buttonContainer}>

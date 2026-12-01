@@ -1,11 +1,8 @@
-import { Colors } from "@/constants/theme";
-import { FC, useEffect, useRef } from "react";
-import { Animated, View, Text, StyleSheet } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import { FC } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { ThemedView } from "../ThemedView";
 import { useTheme } from "@/hooks/useTheme";
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+import { Spacing } from "@/constants/theme";
 
 interface StepperProps {
   steps: { name: string }[];
@@ -13,66 +10,32 @@ interface StepperProps {
 }
 
 export const Stepper: FC<StepperProps> = ({ steps, currentStep }) => {
-  const currentStepName = steps[currentStep].name;
-  const nextStepName = currentStep + 1 < steps.length ? steps[currentStep + 1].name : null;
-
-  const totalSteps = steps.length;
-  const circumference = 2 * Math.PI * 45;
-
-  const animatedProgress = useRef(new Animated.Value((currentStep + 1) / totalSteps)).current;
-
   const colors = useTheme();
 
-  useEffect(() => {
-    Animated.timing(animatedProgress, {
-      toValue: (currentStep + 1) / totalSteps,
-      duration: 200,
-      useNativeDriver: false,
-    }).start();
-  }, [currentStep, totalSteps]);
-
-  const strokeDashoffset = animatedProgress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [circumference, 0],
-  });
+  const totalSteps = steps.length;
 
   return (
     <ThemedView style={styles.container}>
-      <View style={styles.leftContainer}>
-        <Text style={[styles.currentStepText, { color: colors.baseContent }]}>{currentStepName}</Text>
-        {nextStepName && (
-          <Text style={[styles.nextStepText, { color: colors.baseContent }]}>Siguiente: {nextStepName}</Text>
-        )}
+      <Text style={[styles.stepsInfoText, { color: colors.neutralText }]}>
+        Paso {currentStep + 1} de {totalSteps}
+      </Text>
+
+      <View style={{ width: "100%", flexDirection: "row", gap: 6 }}>
+        {steps.map((step, index) => (
+          <View
+            key={`step-${index}`}
+            style={{
+              flex: 1,
+              height: 10,
+              borderRadius: 20,
+              backgroundColor: currentStep >= index ? colors.primary : colors.border100,
+            }}
+          />
+        ))}
       </View>
 
-      {/* Progress circle */}
-      <View style={styles.circleContainer}>
-        <Svg width={50} height={50} viewBox="0 0 100 100">
-          {/* Background stroke */}
-          <Circle
-            cx="50"
-            cy="50"
-            r="45"
-            stroke={colors.base300}
-            strokeWidth="10"
-            fill="none"
-          />
-          {/* Stroke */}
-          <AnimatedCircle
-            cx="50"
-            cy="50"
-            r="45"
-            stroke={colors.success}
-            strokeWidth="10"
-            fill="none"
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={strokeDashoffset}
-            transform="rotate(-90 50 50)"
-          />
-        </Svg>
-        <Text style={[styles.circleText, { color: colors.baseContent }]}>
-          {currentStep + 1}/{totalSteps}
-        </Text>
+      <View style={{ width: "100%" }}>
+        <Text style={styles.stepNameText}>{steps[currentStep].name}</Text>
       </View>
     </ThemedView>
   );
@@ -80,33 +43,16 @@ export const Stepper: FC<StepperProps> = ({ steps, currentStep }) => {
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: "column",
+    gap: Spacing.one,
     width: "100%",
-    marginBottom: 12,
   },
-  leftContainer: {
-    flex: 1,
-  },
-  currentStepText: {
-    fontSize: 18,
+  stepsInfoText: {
+    fontSize: 16,
     fontWeight: "bold",
-    marginBottom: 2,
   },
-  nextStepText: {
-    fontSize: 14,
-  },
-  circleContainer: {
-    position: "relative",
-    width: 50,
-    height: 50,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  circleText: {
-    position: "absolute",
-    fontSize: 14,
+  stepNameText: {
+    fontSize: 32,
     fontWeight: "bold",
   },
 });

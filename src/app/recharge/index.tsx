@@ -1,22 +1,47 @@
 import { Button } from "@/components/ui/Button";
 import { useRechargeStore } from "@/store/rechargeStore";
-import {
-  PermissionStatus,
-  presentContactPickerAsync,
-  requestPermissionsAsync,
-} from "expo-contacts";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, TouchableHighlight, View } from "react-native";
 import { useTheme } from "@/hooks/useTheme";
 import { useAlert } from "@/hooks/useAlert";
+import { sanitizePhoneNumber } from "@/utils";
+import { useContacts } from "@/hooks/useContacts";
+import {
+  ContactsPermissionDeniedError,
+  SelectedContactHasNoPhoneNumbersError,
+} from "@/types/errors";
+import { Input } from "@/components/ui/Input";
+import { Spacing } from "@/constants/theme";
+import { Carrier } from "@/types/Carriers";
+import { CarrierButton } from "@/components/CarrierButton";
+import { DISPLAYED_CARRIER } from "@/constants/displayedStrings";
+import { CarrierSelectionSheet } from "@/components/CarrierSelectionSheet";
+
+const mainCarries: { value: Carrier; image: any }[] = [
+  {
+    value: Carrier.TELCEL,
+    image: require("@/assets/images/carrier_logos/telcel.png"),
+  },
+  {
+    value: Carrier.ATT,
+    image: require("@/assets/images/carrier_logos/att.png"),
+  },
+  {
+    value: Carrier.BAIT,
+    image: require("@/assets/images/carrier_logos/bait.png"),
+  },
+];
 
 export default function RechargeIndex() {
-  const { phoneNumber, setPhoneNumber, resetState, setIsScheduledRecharge } = useRechargeStore();
+  const { phoneNumber, setPhoneNumber, resetState, setIsScheduledRecharge, carrier, setCarrier } =
+    useRechargeStore();
   const router = useRouter();
   const { scheduled } = useLocalSearchParams<{ scheduled?: string }>();
   const colors = useTheme();
   const { AlertContainer, showAlert } = useAlert();
+  const { selectContact } = useContacts();
+  const [isCarrierSelectionSheetOpen, setIsCarrierSelectionSheetOpen] = useState<boolean>(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -26,38 +51,22 @@ export default function RechargeIndex() {
   );
 
   const handleContactSelection = async () => {
-    const response = await requestPermissionsAsync();
-
-    if (response.status !== PermissionStatus.GRANTED) {
-      showAlert(
-        "Permiso denegado",
-        "No se pudo acceder a los contactos. Para seleccionar un número de contacto, por favor otorgue permisos de acceso a contactos a la aplicación.",
-      );
-      return;
+    try {
+      const sanitizedNumber = await selectContact();
+      setPhoneNumber(sanitizedNumber);
+    } catch (err) {
+      console.error("Error selecting contact:", err);
+      if (err instanceof ContactsPermissionDeniedError) {
+        showAlert(
+          "Permiso denegado",
+          "No se pudo acceder a los contactos. Para seleccionar un número de contacto, por favor otorgue permisos de acceso a contactos a la aplicación.",
+        );
+        return;
+      } else if (err instanceof SelectedContactHasNoPhoneNumbersError) {
+        showAlert("Error", "El contacto no tiene números de teléfono");
+        return;
+      }
     }
-    const contact = await presentContactPickerAsync();
-
-    if (!contact) {
-      return;
-    }
-
-    if (!contact.phoneNumbers || contact.phoneNumbers.length === 0) {
-      showAlert("Error", "El contacto no tiene números de teléfono");
-      return;
-    }
-
-    const primaryPhoneNumber = contact.phoneNumbers.find((phoneNumber) => phoneNumber.isPrimary);
-
-    if (!primaryPhoneNumber || !primaryPhoneNumber.number) {
-      showAlert(
-        "Error",
-        "El contacto no tiene un número de teléfono primario o tiene múltiples números de teléfono.",
-      );
-      return;
-    }
-
-    const sanitizedPhoneNumber = sanitizePhoneNumber(primaryPhoneNumber.number);
-    setPhoneNumber(sanitizedPhoneNumber);
   };
 
   const handleNextStep = () => {
@@ -72,33 +81,19 @@ export default function RechargeIndex() {
     router.navigate("/recharge/carrier-selection");
   };
 
-  const sanitizePhoneNumber = (phoneNumber: string) => {
-    const onlyDigits = phoneNumber.replace(/\D/g, "");
-    const noCountryCodeNumber = onlyDigits.startsWith("52") ? onlyDigits.slice(2) : onlyDigits;
-    return noCountryCodeNumber;
-  };
-
   return (
     <>
       <View style={styles.container}>
-        <Text style={[styles.title, { color: colors.primaryText }]}>Número celular</Text>
-
-        <TextInput
-          style={[
-            styles.input,
-            {
-              backgroundColor: colors.base100,
-              color: colors.primaryText,
-              borderWidth: 2,
-              borderColor: colors.border200,
-            },
-          ]}
-          keyboardType="numeric"
+        <Input
+          label="Número celular:"
+          type="number"
+          size="lg"
           value={phoneNumber}
           onChangeText={setPhoneNumber}
+          containerStyle={{ marginBottom: Spacing.two }}
+          placeholder="951 000 0000"
+          placeholderTextColor={colors.border100}
         />
-
-        <Text style={styles.description}>Ejemplo: 951 123 1234</Text>
 
         <View style={styles.actionsContainer}>
           {/* <Button
@@ -115,14 +110,45 @@ export default function RechargeIndex() {
           />
         </View>
 
+        <Text style={[styles.label, { color: colors.primaryText }]}>Compañía:</Text>
+        <Text style={{ fontSize: 18, marginBottom: Spacing.two, color: colors.primaryText }}>
+          Seleccionada: <Text style={{ fontWeight: "bold" }}>{DISPLAYED_CARRIER[carrier]}</Text>
+        </Text>
+
+        <View style={styles.carriersContainer}>
+          {mainCarries.map((carr) => (
+            <CarrierButton
+              key={carr.value}
+              onSelect={setCarrier}
+              selected={carr.value === carrier}
+              image={carr.image}
+              value={carr.value}
+            />
+          ))}
+        </View>
+
+        <Button
+          text="Ver todas"
+          size="sm"
+          onClick={() => {
+            setIsCarrierSelectionSheetOpen(true);
+          }}
+          color="secondary"
+        />
+
         <AlertContainer />
+
+        <CarrierSelectionSheet
+          isOpen={isCarrierSelectionSheetOpen}
+          onClose={() => setIsCarrierSelectionSheetOpen(false)}
+        />
       </View>
 
       <View style={styles.stepperActionsContainer}>
         <Button text="Siguiente" onClick={handleNextStep} />
 
         {/* Empty container to maintain spacing */}
-        <View style={{ height: 45 }} />
+        {/* <View style={{ height: 45 }} /> */}
       </View>
     </>
   );
@@ -130,39 +156,25 @@ export default function RechargeIndex() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     width: "100%",
-    alignItems: "center",
-    marginTop: -24,
   },
-  title: {
+  label: {
     fontSize: 18,
     fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 28,
-  },
-  input: {
-    width: "90%",
-    height: 64,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    fontSize: 30,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 4,
-  },
-  description: {
-    color: "gray",
-    fontSize: 14,
-    textAlign: "center",
-    marginBottom: 28,
+    marginBottom: Spacing.half,
   },
   actionsContainer: {
     rowGap: 6,
-    width: "90%",
+    marginBottom: Spacing.four,
+  },
+  carriersContainer: {
+    width: "100%",
+    flexDirection: "row",
+    gap: Spacing.two,
+    marginBottom: Spacing.two,
   },
   stepperActionsContainer: {
-    justifyContent: "center",
-    alignItems: "center",
     rowGap: 10,
     width: "100%",
   },
