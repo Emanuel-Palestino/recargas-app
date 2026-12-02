@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/Button";
 import { useRechargeStore } from "@/store/rechargeStore";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, TouchableHighlight, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/hooks/useTheme";
 import { useAlert } from "@/hooks/useAlert";
 import { sanitizePhoneNumber } from "@/utils";
@@ -17,37 +17,43 @@ import { Carrier } from "@/types/Carriers";
 import { CarrierButton } from "@/components/CarrierButton";
 import { DISPLAYED_CARRIER } from "@/constants/displayedStrings";
 import { CarrierSelectionSheet } from "@/components/CarrierSelectionSheet";
+import StepScreen from "./_step-screen";
 
-const mainCarries: { value: Carrier; image: any }[] = [
+const carriers: { value: Carrier; image: any; isMain: boolean }[] = [
   {
     value: Carrier.TELCEL,
     image: require("@/assets/images/carrier_logos/telcel.png"),
+    isMain: true,
   },
   {
     value: Carrier.ATT,
     image: require("@/assets/images/carrier_logos/att.png"),
+    isMain: true,
   },
   {
     value: Carrier.BAIT,
     image: require("@/assets/images/carrier_logos/bait.png"),
+    isMain: true,
+  },
+  {
+    value: Carrier.MOVISTAR,
+    image: require("@/assets/images/carrier_logos/movistar.png"),
+    isMain: false,
   },
 ];
 
 export default function RechargeIndex() {
-  const { phoneNumber, setPhoneNumber, resetState, setIsScheduledRecharge, carrier, setCarrier } =
-    useRechargeStore();
+  const { phoneNumber, setPhoneNumber, resetState, carrier, setCarrier } = useRechargeStore();
   const router = useRouter();
-  const { scheduled } = useLocalSearchParams<{ scheduled?: string }>();
   const colors = useTheme();
   const { AlertContainer, showAlert } = useAlert();
   const { selectContact } = useContacts();
-  const [isCarrierSelectionSheetOpen, setIsCarrierSelectionSheetOpen] = useState<boolean>(false);
+  const [showAllCarriers, setShowAllCarriers] = useState<boolean>(false);
 
   useFocusEffect(
     useCallback(() => {
       resetState();
-      setIsScheduledRecharge(scheduled === "true");
-    }, [scheduled]),
+    }, []),
   );
 
   const handleContactSelection = async () => {
@@ -78,45 +84,37 @@ export default function RechargeIndex() {
     }
 
     setPhoneNumber(sanitizedNumber);
-    router.navigate("/recharge/carrier-selection");
+    router.navigate("/recharge/recharge-type");
   };
 
   return (
-    <>
-      <View style={styles.container}>
-        <Input
-          label="Número celular:"
-          type="number"
-          size="lg"
-          value={phoneNumber}
-          onChangeText={setPhoneNumber}
-          containerStyle={{ marginBottom: Spacing.two }}
-          placeholder="951 000 0000"
-          placeholderTextColor={colors.border100}
-        />
+    <StepScreen footer={<Button text="Siguiente" onClick={handleNextStep} />}>
+      <Input
+        label="Número celular:"
+        type="number"
+        size="lg"
+        value={phoneNumber}
+        onChangeText={setPhoneNumber}
+        containerStyle={{ marginBottom: Spacing.two }}
+        placeholder="951 000 0000"
+        placeholderTextColor={colors.border100}
+      />
 
-        <View style={styles.actionsContainer}>
-          {/* <Button
-          text="Buscar cliente"
-          onClick={() => console.log('Buscar cliente')}
-          color="secondary"
+      <View style={styles.actionsContainer}>
+        <Button
           size="sm"
-        /> */}
+          text="Seleccionar desde contactos"
+          onClick={handleContactSelection}
+          color="secondary"
+        />
+      </View>
 
-          <Button
-            text="Seleccionar desde contactos"
-            onClick={handleContactSelection}
-            color="secondary"
-          />
-        </View>
+      <Text style={[styles.label, { color: colors.primaryText }]}>Compañía:</Text>
 
-        <Text style={[styles.label, { color: colors.primaryText }]}>Compañía:</Text>
-        <Text style={{ fontSize: 18, marginBottom: Spacing.two, color: colors.primaryText }}>
-          Seleccionada: <Text style={{ fontWeight: "bold" }}>{DISPLAYED_CARRIER[carrier]}</Text>
-        </Text>
-
-        <View style={styles.carriersContainer}>
-          {mainCarries.map((carr) => (
+      <View style={styles.carriersContainer}>
+        {carriers
+          .filter((carr) => showAllCarriers || carr.isMain)
+          .map((carr) => (
             <CarrierButton
               key={carr.value}
               onSelect={setCarrier}
@@ -125,40 +123,23 @@ export default function RechargeIndex() {
               value={carr.value}
             />
           ))}
-        </View>
-
-        <Button
-          text="Ver todas"
-          size="sm"
-          onClick={() => {
-            setIsCarrierSelectionSheetOpen(true);
-          }}
-          color="secondary"
-        />
-
-        <AlertContainer />
-
-        <CarrierSelectionSheet
-          isOpen={isCarrierSelectionSheetOpen}
-          onClose={() => setIsCarrierSelectionSheetOpen(false)}
-        />
       </View>
 
-      <View style={styles.stepperActionsContainer}>
-        <Button text="Siguiente" onClick={handleNextStep} />
+      <Button
+        text={showAllCarriers ? "Mostrar menos" : "Mostrar más"}
+        size="sm"
+        onClick={() => {
+          setShowAllCarriers(!showAllCarriers);
+        }}
+        color="secondary"
+      />
 
-        {/* Empty container to maintain spacing */}
-        {/* <View style={{ height: 45 }} /> */}
-      </View>
-    </>
+      <AlertContainer />
+    </StepScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    width: "100%",
-  },
   label: {
     fontSize: 18,
     fontWeight: "bold",
@@ -171,6 +152,7 @@ const styles = StyleSheet.create({
   carriersContainer: {
     width: "100%",
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.two,
     marginBottom: Spacing.two,
   },

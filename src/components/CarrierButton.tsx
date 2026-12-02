@@ -37,7 +37,8 @@ export const CarrierButton = ({ onSelect, image, value, selected = false }: Carr
     <Animated.View
       style={{
         transform: [{ scale }],
-        flex: 1,
+        flexBasis: "31.8%",
+        flexShrink: 0,
       }}
     >
       <Pressable
@@ -63,7 +64,6 @@ export const CarrierButton = ({ onSelect, image, value, selected = false }: Carr
 
 const styles = StyleSheet.create({
   button: {
-    flex: 1,
     padding: 12,
     margin: 3,
     borderRadius: Spacing.three,

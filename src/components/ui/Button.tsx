@@ -66,7 +66,12 @@ export const Button = ({
           size === "sm" && styles.smallButtonContainer,
           { backgroundColor: color === "primary" ? theme.primary : theme.base200 },
           { borderWidth: 2, borderColor: theme.primary },
-          disabled && styles.buttonDisabledContainer,
+          disabled
+            ? {
+                backgroundColor: theme.neutralSurface,
+                borderColor: theme.neutralSurface,
+              }
+            : {},
         ]}
       >
         <Text
@@ -74,6 +79,7 @@ export const Button = ({
             styles.buttonText,
             size === "sm" && styles.smallButtonText,
             { color: color === "primary" ? theme.onSurfaceText : theme.primary },
+            disabled ? { color: theme.neutralText } : {},
           ]}
         >
           {loading ? "Cargando..." : text}
@@ -109,8 +115,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     fontWeight: "bold",
-  },
-  buttonDisabledContainer: {
-    opacity: 0.5,
   },
 });

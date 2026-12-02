@@ -5,8 +5,10 @@ import { useRechargeStore } from "@/store/rechargeStore";
 import { Carrier } from "@/types/Carriers";
 import { BottomSheet, RNHostView } from "@expo/ui";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableHighlight, View } from "react-native";
+import { Text, View } from "react-native";
 import { Button } from "./ui/Button";
+import { ListItem } from "./ui/ListItem";
+import { RadioButton } from "./ui/RadioButton";
 
 export function CarrierSelectionSheet({
   isOpen,
@@ -41,44 +43,21 @@ export function CarrierSelectionSheet({
           <View>
             {carrierEntries.map(([key, value], index) => {
               const isSelected = key === tempCarrier;
+              const isLastItem = index === carrierEntries.length - 1;
 
               return (
-                <TouchableHighlight
+                <ListItem
                   key={key}
-                  activeOpacity={0.9}
-                  underlayColor={colors.successSurface}
-                  style={{
-                    padding: 3,
-                    borderBottomWidth: 0.5,
-                    borderBottomColor:
-                      index < carrierEntries.length - 1 ? colors.border200 : colors.base200,
-                  }}
                   onPress={() => setTempCarrier(key)}
+                  isSelected={isSelected}
+                  isLastItem={isLastItem}
                 >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      columnGap: Spacing.two,
-                      alignItems: "center",
-                      paddingHorizontal: Spacing.three - Spacing.one,
-                      paddingVertical: 10,
-                      borderRadius: Spacing.three,
-                      borderWidth: 2.5,
-                      borderColor: isSelected ? colors.primary : "transparent",
-                      backgroundColor: isSelected ? colors.successSurface : "transparent",
-                    }}
-                  >
-                    <View style={[styles.outer, { borderColor: colors.primary }]}>
-                      {isSelected && (
-                        <View style={[styles.inner, { backgroundColor: colors.primary }]} />
-                      )}
-                    </View>
+                  <RadioButton isSelected={isSelected} />
 
-                    <Text style={{ fontSize: 18, fontWeight: "bold", color: colors.primaryText }}>
-                      {value}
-                    </Text>
-                  </View>
-                </TouchableHighlight>
+                  <Text style={{ fontSize: 18, fontWeight: "bold", color: colors.primaryText }}>
+                    {value}
+                  </Text>
+                </ListItem>
               );
             })}
           </View>
@@ -86,7 +65,6 @@ export function CarrierSelectionSheet({
           <Button
             text="Seleccionar"
             onClick={() => {
-              console.log("Cerrando");
               setCarrier(tempCarrier);
               onClose();
             }}
@@ -96,19 +74,3 @@ export function CarrierSelectionSheet({
     </BottomSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  outer: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  inner: {
-    height: 12,
-    width: 12,
-    borderRadius: 6,
-  },
-});
