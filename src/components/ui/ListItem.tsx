@@ -7,6 +7,7 @@ type ListItemProps = {
   onPress?: () => void;
   isSelected?: boolean;
   isLastItem?: boolean;
+  includeTopBorder?: boolean;
   justifyContent?:
     "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly";
   children: React.ReactNode;
@@ -16,6 +17,7 @@ export const ListItem: FC<ListItemProps> = ({
   isSelected = false,
   onPress,
   isLastItem = false,
+  includeTopBorder = false,
   justifyContent,
   children,
 }) => {
@@ -29,7 +31,9 @@ export const ListItem: FC<ListItemProps> = ({
         paddingHorizontal: 0,
         paddingVertical: Spacing.half,
         borderBottomWidth: 0.5,
+        borderTopWidth: includeTopBorder ? 0.5 : 0,
         borderBottomColor: !isLastItem ? colors.border200 : colors.base200,
+        borderTopColor: includeTopBorder ? colors.border200 : colors.base200,
       }}
       onPress={onPress}
     >

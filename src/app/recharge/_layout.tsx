@@ -2,7 +2,7 @@ import { Colors, Spacing } from "@/constants/theme";
 import { Stepper } from "@/components/ui/Stepper";
 import { useRechargeStore } from "@/store/rechargeStore";
 import { Slot, usePathname } from "expo-router";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/hooks/useTheme";
 import { ThemedView } from "@/components/ThemedView";
@@ -31,19 +31,6 @@ const steps: RechargeProcessStep[] = [
 
 export default function RechargeLayout() {
   const safeAreaInsets = useSafeAreaInsets();
-
-  const insetsStyle = Platform.select({
-    android: {
-      paddingTop: safeAreaInsets.top,
-      paddingLeft: safeAreaInsets.left,
-      paddingRight: safeAreaInsets.right,
-    },
-    ios: {
-      paddingBottom: safeAreaInsets.bottom,
-      paddingLeft: safeAreaInsets.left,
-      paddingRight: safeAreaInsets.right,
-    },
-  });
 
   const theme = useTheme();
   const pathname = usePathname();

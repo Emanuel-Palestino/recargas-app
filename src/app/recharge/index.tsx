@@ -15,8 +15,6 @@ import { Input } from "@/components/ui/Input";
 import { Spacing } from "@/constants/theme";
 import { Carrier } from "@/types/Carriers";
 import { CarrierButton } from "@/components/CarrierButton";
-import { DISPLAYED_CARRIER } from "@/constants/displayedStrings";
-import { CarrierSelectionSheet } from "@/components/CarrierSelectionSheet";
 import StepScreen from "./_step-screen";
 
 const carriers: { value: Carrier; image: any; isMain: boolean }[] = [

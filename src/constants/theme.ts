@@ -21,7 +21,7 @@ export const Colors = {
         neutralText: "#44544B",
     },
     dark: {
-        base100: "#000000",
+        base100: "#242D28",
         base200: "#1B221E",
         border100: "#36423B",
         border200: "#71857A",

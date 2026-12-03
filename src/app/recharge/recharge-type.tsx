@@ -47,7 +47,7 @@ export default function RechargeTypeScreen() {
           isLastItem={index === productTypesKeys.length - 1}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 24, fontWeight: "bold" }}>
+            <Text style={{ fontSize: 24, fontWeight: "bold", color: colors.primaryText }}>
               {DISPLAYED_PRODUCT_TYPE[value]}
             </Text>
             <Text style={{ fontSize: 15, color: colors.secondaryText }}>
