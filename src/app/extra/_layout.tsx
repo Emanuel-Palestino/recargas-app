@@ -19,12 +19,12 @@ export default function ExtraLayout() {
           const title = options.title ?? route.name;
           return (
             <ThemedView>
-              <SafeAreaView edges={['left', 'top', 'right']} style={{}}>
+              <SafeAreaView edges={["left", "top", "right"]} style={{}}>
                 <View style={styles.headerContainer}>
                   <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <BackIcon fill={colors.baseContent} />
+                    <BackIcon fill={colors.primary} />
                   </Pressable>
-                  <Text style={[styles.headerTitle, { color: colors.baseContent }]}>{title}</Text>
+                  <Text style={[styles.headerTitle, { color: colors.primaryText }]}>{title}</Text>
                 </View>
               </SafeAreaView>
             </ThemedView>
@@ -32,10 +32,13 @@ export default function ExtraLayout() {
         },
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="scheduled-recharges" options={{ title: 'Recargas Programadas' }} />
-      <Stack.Screen name="scheduled-recharges/[id]" options={{ title: 'Detalle de Recarga Programada' }} />
-      <Stack.Screen name="settings" options={{ title: 'Ajustes' }} />
+      {/* <Stack.Screen name="index" options={{ headerShown: false }} /> */}
+      <Stack.Screen name="scheduled-recharges" options={{ title: "Recargas Programadas" }} />
+      <Stack.Screen
+        name="scheduled-recharges/[id]"
+        options={{ title: "Detalle de Recarga Programada" }}
+      />
+      <Stack.Screen name="settings" options={{ title: "Ajustes" }} />
     </Stack>
   );
 }
@@ -56,4 +59,4 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: "bold",
   },
-})
+});

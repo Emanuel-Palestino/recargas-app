@@ -82,6 +82,10 @@ export default function RechargeSummary() {
     PRODUCTS[carrier].products as Record<string, Record<number, ProductDetails>>
   )[recargaType][amount];
 
+  if (!productDetails) {
+    return null;
+  }
+
   return (
     <StepScreen
       footer={
