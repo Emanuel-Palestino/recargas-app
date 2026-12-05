@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/Button";
 import { ListItem } from "@/components/ui/ListItem";
 import { DISPLAYED_CARRIER, DISPLAYED_PRODUCT_TYPE } from "@/constants/displayedStrings";
 import { PRODUCTS } from "@/constants/products";
@@ -13,7 +12,7 @@ import { Text, View } from "react-native";
 import StepScreen from "./_step-screen";
 
 export default function RechargeTypeScreen() {
-  const { phoneNumber, carrier, recargaType, setRecargaType } = useRechargeStore();
+  const { phoneNumber, carrier, setRecargaType } = useRechargeStore();
   const colors = useTheme();
   const router = useRouter();
 

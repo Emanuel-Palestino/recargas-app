@@ -17,8 +17,15 @@ import { Spacing } from "@/constants/theme";
 import { ListItem } from "@/components/ui/ListItem";
 
 export default function RechargeSummary() {
-  const { carrier, phoneNumber, amount, recargaType, isScheduledRecharge, targetDateTs } =
-    useRechargeStore();
+  const {
+    carrier,
+    phoneNumber,
+    amount,
+    recargaType,
+    isScheduledRecharge,
+    targetDateTs,
+    resetState,
+  } = useRechargeStore();
   const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
   const colors = useTheme();
@@ -52,7 +59,10 @@ export default function RechargeSummary() {
       }
 
       if (response.code === 1) {
-        // TODO: navigate to success page
+        router.navigate(
+          `/recharge/success?phoneNumber=${phoneNumber}&carrier=${carrier}&amount=${amount}&rechargeType=${recargaType}`,
+        );
+        resetState();
       } else if (response.code === 2) {
         showAlert("Error", "Número de celular inválido");
       } else {
@@ -143,23 +153,23 @@ export default function RechargeSummary() {
         {productDetails.extraDetails}
       </Text>
 
-      <ListItem justifyContent="space-between" includeTopBorder>
+      <ListItem justifyContent="space-between">
         <Text style={[styles.label, { color: colors.secondaryText }]}>Número</Text>
-        <Text style={[styles.value, { color: colors.primaryText, fontWeight: "bold" }]}>
+        <Text style={[styles.value, { color: colors.primaryText }]}>
           {formatPhoneNumber(phoneNumber)}
         </Text>
       </ListItem>
 
       <ListItem justifyContent="space-between">
         <Text style={[styles.label, { color: colors.secondaryText }]}>Compañía</Text>
-        <Text style={[styles.value, { color: colors.primaryText, fontWeight: "bold" }]}>
+        <Text style={[styles.value, { color: colors.primaryText }]}>
           {DISPLAYED_CARRIER[carrier]}
         </Text>
       </ListItem>
 
-      <ListItem justifyContent="space-between">
+      <ListItem justifyContent="space-between" isLastItem>
         <Text style={[styles.label, { color: colors.secondaryText }]}>Tipo</Text>
-        <Text style={[styles.value, { color: colors.primaryText, fontWeight: "bold" }]}>
+        <Text style={[styles.value, { color: colors.primaryText }]}>
           {DISPLAYED_PRODUCT_TYPE[recargaType]}
         </Text>
       </ListItem>
@@ -175,5 +185,6 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 18,
+    fontWeight: "bold",
   },
 });
