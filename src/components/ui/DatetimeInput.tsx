@@ -8,13 +8,15 @@ import { Platform, Pressable, StyleSheet, Text, TextStyle, View, ViewStyle } fro
 // ─── Internal single-field picker ────────────────────────────────────────────
 
 interface FieldProps {
-  label: string;
+  label?: string;
   value: Date;
   onChange: (date: Date) => void;
   style?: ViewStyle;
   inputStyle?: ViewStyle;
   inputTextStyle?: TextStyle;
   minDate?: Date;
+  isOptionalOpen?: boolean;
+  onOptionalClose?: () => void;
 }
 
 const PickerField = ({
@@ -25,6 +27,8 @@ const PickerField = ({
   inputStyle,
   inputTextStyle,
   minDate,
+  isOptionalOpen = false,
+  onOptionalClose = () => {},
 }: FieldProps) => {
   const [showAndroidPicker, setShowAndroidPicker] = useState(false);
 
@@ -32,27 +36,33 @@ const PickerField = ({
 
   return (
     <View style={[styles.fieldContainer, style]}>
-      <Text style={[{ color: colors.baseContent }]}>{label}</Text>
-      {Platform.OS === 'android' ? (
+      {label && <Text style={[{ color: colors.base100 }]}>{label}</Text>}
+      {Platform.OS === "android" ? (
         <>
-          <Pressable style={[styles.input, { backgroundColor: colors.base300 }, inputStyle]} onPress={() => setShowAndroidPicker(true)}>
-            <Text style={[styles.inputText, {color: colors.baseContent}, inputTextStyle]}>{formatDate(value)}</Text>
+          <Pressable
+            style={[styles.input, { backgroundColor: colors.base100 }, inputStyle]}
+            onPress={() => setShowAndroidPicker(true)}
+          >
+            <Text style={[styles.inputText, { color: colors.primaryText }, inputTextStyle]}>
+              {formatDate(value, false, true)}
+            </Text>
           </Pressable>
-          {showAndroidPicker && (
-            <Host
-              matchContents={{vertical: true}}
-              style={{width: '100%'}}
-            >
+          {(showAndroidPicker || isOptionalOpen) && (
+            <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
               <DatePickerDialog
                 onDateSelected={(selectedDate: Date) => {
                   const mexOffset = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
                   const mexicanDate = new Date(selectedDate.getTime() + mexOffset);
                   setShowAndroidPicker(false);
+                  onOptionalClose();
                   onChange(mexicanDate);
                 }}
-                onDismissRequest={() => setShowAndroidPicker(false)}
-                selectableDates={{start: minDate}}
-                />
+                onDismissRequest={() => {
+                  setShowAndroidPicker(false);
+                  onOptionalClose();
+                }}
+                selectableDates={{ start: minDate }}
+              />
             </Host>
           )}
         </>
@@ -66,18 +76,20 @@ const PickerField = ({
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 interface SingleProps {
-  mode?: 'single';
-  label: string;
+  mode?: "single";
+  label?: string;
   value: Date;
   onChange: (date: Date) => void;
   style?: ViewStyle;
   inputStyle?: ViewStyle;
   inputTextStyle?: TextStyle;
   minDate?: Date;
+  isOptionalOpen?: boolean;
+  onOptionalClose?: () => void;
 }
 
 interface RangeProps {
-  mode: 'range';
+  mode: "range";
   startLabel: string;
   endLabel: string;
   startValue: Date;
@@ -93,7 +105,7 @@ interface RangeProps {
 type DatetimeInputProps = SingleProps | RangeProps;
 
 export const DatetimeInput = (props: DatetimeInputProps) => {
-  if (props.mode === 'range') {
+  if (props.mode === "range") {
     const {
       startLabel,
       endLabel,
@@ -130,7 +142,17 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
     );
   }
 
-  const { label, value, onChange, style, inputStyle, inputTextStyle, minDate } = props;
+  const {
+    label,
+    value,
+    onChange,
+    style,
+    inputStyle,
+    inputTextStyle,
+    minDate,
+    isOptionalOpen,
+    onOptionalClose,
+  } = props;
   return (
     <PickerField
       label={label}
@@ -140,6 +162,8 @@ export const DatetimeInput = (props: DatetimeInputProps) => {
       inputStyle={inputStyle}
       inputTextStyle={inputTextStyle}
       minDate={minDate}
+      isOptionalOpen={isOptionalOpen}
+      onOptionalClose={onOptionalClose}
     />
   );
 };
@@ -152,15 +176,15 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 10,
     paddingHorizontal: Spacing.three,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   inputText: {
     fontSize: 16,
   },
   rangeContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: Spacing.two,
-    width: '100%',
+    width: "100%",
   },
   rangeField: {
     flex: 1,

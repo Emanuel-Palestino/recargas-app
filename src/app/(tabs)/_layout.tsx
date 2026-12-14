@@ -1,6 +1,5 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
-import { useRouter, useGlobalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useTheme } from "@/hooks/useTheme";
 import { useColorScheme } from "react-native";
@@ -8,12 +7,6 @@ import { useColorScheme } from "react-native";
 export default function TabsLayout() {
   const colorScheme = useColorScheme();
   const theme = useTheme();
-
-  const router = useRouter();
-  const { scheduled, wasManualTriggered } = useGlobalSearchParams<{
-    scheduled?: string;
-    wasManualTriggered?: string;
-  }>();
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
@@ -24,19 +17,6 @@ export default function TabsLayout() {
         iconColor={{ default: undefined, selected: theme.onSurfaceText }}
         rippleColor={theme.primary}
         labelStyle={{ selected: { color: theme.primary } }}
-        screenListeners={{
-          tabPress: (e) => {
-            const page = e.target?.split(":")[0];
-
-            if (page === "recharge") {
-              if (wasManualTriggered === "true") {
-                router.setParams({ scheduled: scheduled, wasManualTriggered: undefined });
-              } else {
-                router.navigate("/recharge");
-              }
-            }
-          },
-        }}
       >
         <NativeTabs.Trigger name="recharge">
           <NativeTabs.Trigger.Label>Recargar</NativeTabs.Trigger.Label>

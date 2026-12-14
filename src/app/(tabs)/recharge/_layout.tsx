@@ -1,12 +1,13 @@
 import { Colors, Spacing } from "@/constants/theme";
 import { Stepper } from "@/components/ui/Stepper";
 import { useRechargeStore } from "@/store/rechargeStore";
-import { Slot, usePathname } from "expo-router";
+import { Slot, useFocusEffect, usePathname } from "expo-router";
 import { KeyboardAvoidingView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/hooks/useTheme";
 import { ThemedView } from "@/components/ThemedView";
 import { StepperStep } from "@/types/Stepper";
+import { useCallback, useState } from "react";
 
 type RechargeProcessStep = StepperStep & {
   isScheduledStep: boolean;
@@ -31,15 +32,23 @@ const steps: RechargeProcessStep[] = [
 
 export default function RechargeLayout() {
   const safeAreaInsets = useSafeAreaInsets();
-
   const theme = useTheme();
-  const pathname = usePathname();
-  const { isScheduledRecharge } = useRechargeStore();
 
-  const filteredSteps = steps.filter((step) => isScheduledRecharge || !step.isScheduledStep);
-  const currentStepIndex: number = Math.max(
-    0,
-    filteredSteps.findIndex((step) => step.route === pathname),
+  const pathname = usePathname();
+  const { isScheduledRecharge, currentStepIndex, setCurrentStepIndex } = useRechargeStore();
+  const [filteredSteps, setFilteredSteps] = useState<RechargeProcessStep[]>(steps);
+
+  useFocusEffect(
+    useCallback(() => {
+      setFilteredSteps(steps.filter((step) => isScheduledRecharge || !step.isScheduledStep));
+
+      const index: number = Math.max(
+        0,
+        filteredSteps.findIndex((step) => step.route === pathname),
+      );
+      setCurrentStepIndex(index);
+      return () => {};
+    }, [isScheduledRecharge, pathname]),
   );
 
   return (

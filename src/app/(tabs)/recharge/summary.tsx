@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { recharge, scheduleRecharge } from "@/services/recharge";
 import { useRechargeStore } from "@/store/rechargeStore";
 import { InvalidUsernameError, UsernameNotFoundError } from "@/types/errors";
-import { usePreventRemove, useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, usePreventRemove, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { Keyboard, StyleSheet, Text } from "react-native";
 import { RechargeRequest } from "@/types/Transaction";
 import { ScheduledTransactionType } from "@/types/ScheduledTransaction";
@@ -23,6 +23,7 @@ export default function RechargeSummary() {
     amount,
     recargaType,
     isScheduledRecharge,
+    setIsScheduledRecharge,
     targetDateTs,
     resetState,
   } = useRechargeStore();
@@ -34,6 +35,12 @@ export default function RechargeSummary() {
   usePreventRemove(loading, () => {
     // Preventing navigation while loading, but allowing it when not loading
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      setIsScheduledRecharge(false);
+    }, []),
+  );
 
   const recargar = async () => {
     setLoading(true);
@@ -105,7 +112,8 @@ export default function RechargeSummary() {
             text="Programar esta recarga"
             color="secondary"
             onClick={() => {
-              console.log("programar");
+              setIsScheduledRecharge(true);
+              router.navigate("/recharge/date-picker");
             }}
             disabled={loading}
           />
