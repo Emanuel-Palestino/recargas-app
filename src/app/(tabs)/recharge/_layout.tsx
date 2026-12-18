@@ -27,7 +27,7 @@ const steps: RechargeProcessStep[] = [
   },
   { label: "Revisa tu recarga", route: "/recharge/summary", isScheduledStep: false },
   { label: "¿Cada cuánto?", route: "/recharge/date-picker", isScheduledStep: true },
-  { label: "Resumen", route: "/recharge/scheduled-summary", isScheduledStep: true },
+  { label: "Revisa tu programación", route: "/recharge/scheduled-summary", isScheduledStep: true },
 ];
 
 export default function RechargeLayout() {

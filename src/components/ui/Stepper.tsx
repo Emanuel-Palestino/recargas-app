@@ -56,7 +56,7 @@ export const Stepper: FC<StepperProps> = ({ steps, currentStepIndex }) => {
           <BackIcon width={36} height={36} fill={colors.primary} />
         </Pressable>
         <Text style={[styles.stepNameText, { color: colors.primaryText }]}>
-          {steps[currentStepIndex].label}
+          {steps[currentStepIndex]?.label}
         </Text>
       </View>
     </ThemedView>

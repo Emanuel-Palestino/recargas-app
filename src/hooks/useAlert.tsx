@@ -1,22 +1,33 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, Platform } from "react-native";
-import { AlertDialog, TextButton, Text, Host } from '@expo/ui/jetpack-compose';
+import { AlertDialog, TextButton, Text, Host } from "@expo/ui/jetpack-compose";
 
 export function useAlert() {
   const [visible, setVisible] = useState(false);
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
+  const onDismissRef = useRef<(() => void) | undefined>(undefined);
 
-  const show = (alertTitle: string, alertText: string) => {
+  const show = (alertTitle: string, alertText: string, onDismiss?: () => void) => {
+    onDismissRef.current = onDismiss;
+
     if (Platform.OS === "android") {
       setTitle(alertTitle);
       setText(alertText);
       setVisible(true);
     } else {
-      Alert.alert(alertTitle, alertText);
+      Alert.alert(alertTitle, alertText, [{ text: "Ok", onPress: () => onDismiss?.() }], {
+        onDismiss: () => onDismiss?.(),
+      });
     }
   };
-  const hide = () => setVisible(false);
+
+  const hide = () => {
+    setVisible(false);
+    const cb = onDismissRef.current;
+    onDismissRef.current = undefined;
+    cb?.();
+  };
 
   const AlertContainer = () => {
     if (!visible) return null;
@@ -30,11 +41,6 @@ export function useAlert() {
           <AlertDialog.Text>
             <Text>{text}</Text>
           </AlertDialog.Text>
-          {/* <AlertDialog.ConfirmButton>
-            <TextButton onClick={() => setVisible(false)}>
-              <Text>Confirm</Text>
-            </TextButton>
-          </AlertDialog.ConfirmButton> */}
           <AlertDialog.DismissButton>
             <TextButton onClick={hide}>
               <Text>Ok</Text>
@@ -42,8 +48,8 @@ export function useAlert() {
           </AlertDialog.DismissButton>
         </AlertDialog>
       </Host>
-    )
-  }
+    );
+  };
 
   return {
     AlertContainer,
