@@ -1,154 +1,89 @@
 import { ThemedView } from "@/components/ThemedView";
-import { Colors, Spacing } from "@/constants/theme";
+import { ListItem } from "@/components/ui/ListItem";
+import { Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/useTheme";
+import RightArrowIcon from "@/icons/RightArrow";
 import ScheduledRechargesIcon from "@/icons/ScheduledRechargesIcon";
-import ScheduleRechargeIcon from "@/icons/ScheduleRechargeIcon";
 import SettingsIcon from "@/icons/SettingsIcon";
-import { Link, useRouter } from "expo-router";
-import { useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Href, useRouter } from "expo-router";
+import { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const FEATURES_LIST = [
-  {
-    title: "Programar Recarga",
-    icon: <ScheduleRechargeIcon width={45} height={45} fill={Colors.light.primaryContent} />,
-    onNavigate: (router: ReturnType<typeof useRouter>) => {
-      router.navigate({ pathname: '/recharge', params: { scheduled: 'true', wasManualTriggered: 'true' } });
-    }
-  },
-  {
-    title: "Recargas Programadas",
-    icon: <ScheduledRechargesIcon width={45} height={45} fill={Colors.light.primaryContent} />,
-    onNavigate: (router: ReturnType<typeof useRouter>) =>
-      router.navigate('/extra/scheduled-recharges'),
-  },
-];
+type FeatureItem = {
+  title: string;
+  icon: ReactNode;
+  route: Href;
+};
 
 export default function Index() {
   const router = useRouter();
-  const featuresScales = useRef(FEATURES_LIST.map(() => new Animated.Value(1))).current;
-  const settingsScale = useRef(new Animated.Value(1)).current;
+  const colors = useTheme();
 
-  const handlePressIn = (scale: Animated.Value) => {
-    Animated.spring(scale, {
-      toValue: 0.98,
-      useNativeDriver: true,
-      speed: 20,
-      bounciness: 10,
-    }).start()
-  }
-
-  const handlePressOut = (scale: Animated.Value) => {
-    Animated.spring(scale, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 20,
-      bounciness: 10,
-    }).start()
-  }
+  const FEATURES_LIST: FeatureItem[] = [
+    {
+      title: "Recargas programadas",
+      icon: <ScheduledRechargesIcon width={26} height={26} fill={colors.primary} />,
+      route: "/extra/scheduled-recharges",
+    },
+    {
+      title: "Ajustes",
+      icon: <SettingsIcon width={26} height={26} fill={colors.primary} />,
+      route: "/extra/settings",
+    },
+  ];
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, { backgroundColor: colors.base200 }]}>
       <SafeAreaView style={styles.safeArea}>
-        <View style={styles.featuresContainer}>
-          {FEATURES_LIST.map((feature, index) => (
-            <Pressable
-              key={index}
-              style={{ flex: 1 }}
-              onPressIn={() => handlePressIn(featuresScales[index])}
-              onPressOut={() => handlePressOut(featuresScales[index])}
-              onPress={() => feature.onNavigate(router)}
-            >
-              <Animated.View
-                style={[
-                  styles.featureContainer,
-                  { transform: [{ scale: featuresScales[index] }] },
-                ]}
+        <Text style={{ fontSize: 28, fontWeight: "bold", marginBottom: Spacing.three }}>
+          Más opciones
+        </Text>
+        {FEATURES_LIST.map((feature, index) => (
+          <ListItem
+            key={index}
+            onPress={() => router.navigate(feature.route)}
+            justifyContent="space-between"
+            isLastItem={index === FEATURES_LIST.length - 1}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: Spacing.three }}>
+              <View
+                style={{
+                  backgroundColor: colors.successSurface,
+                  padding: Spacing.three,
+                  borderRadius: 100,
+                }}
               >
                 {feature.icon}
-                <Text
-                  style={[
-                    styles.featureText,
-                    feature.title.length > 10 ? { fontSize: 18 } : { fontSize: 20 },
-                  ]}
-                >
-                  {feature.title}
-                </Text>
-              </Animated.View>
-            </Pressable>
-          ))}
-        </View>
-
-        <View style={styles.miscelaneousContainer}>
-          <Link href="/extra/settings" asChild>
-            <Pressable
-              style={{ width: '32%' }}
-              onPressIn={() => handlePressIn(settingsScale)}
-              onPressOut={() => handlePressOut(settingsScale)}
-            >
-              <Animated.View style={[styles.optionContainer, { transform: [{ scale: settingsScale }] }]}>
-                <SettingsIcon width={30} height={30} fill={Colors.light.secondaryContent} />
-                <Text style={styles.optionText}>Ajustes</Text>
-              </Animated.View>
-            </Pressable>
-          </Link>
-        </View>
+              </View>
+              <Text
+                style={[
+                  {
+                    fontWeight: "bold",
+                    fontSize: 18,
+                  },
+                ]}
+              >
+                {feature.title}
+              </Text>
+            </View>
+            <RightArrowIcon width={24} height={24} fill={colors.border200} />
+          </ListItem>
+        ))}
       </SafeAreaView>
     </ThemedView>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    flexDirection: 'column',
-    justifyContent: 'center',
+    flexDirection: "column",
+    justifyContent: "center",
   },
   safeArea: {
     flex: 1,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
+    paddingVertical: Spacing.two,
   },
-  featuresContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: Spacing.four,
-    gap: Spacing.three,
-  },
-  featureContainer: {
-    flexDirection: 'column',
-    rowGap: Spacing.three,
-    borderRadius: 24,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    backgroundColor: Colors.light.primary,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-  },
-  featureText: {
-    color: Colors.light.primaryContent,
-    fontWeight: 'bold',
-  },
-  miscelaneousContainer: {
-    width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  optionContainer: {
-    flexDirection: 'column',
-    rowGap: Spacing.two,
-    borderRadius: 24,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    backgroundColor: Colors.light.secondary,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
-  },
-  optionText: {
-    color: Colors.light.secondaryContent,
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-})
+});

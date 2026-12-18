@@ -5,7 +5,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
 import { StepperStep } from "@/types/Stepper";
 import BackIcon from "@/icons/BackIncon";
-import { useNavigation, useRouter } from "expo-router";
+import { useCanGoBack, useRouter } from "expo-router";
 
 interface StepperProps {
   steps: StepperStep[];
@@ -41,20 +41,22 @@ export const Stepper: FC<StepperProps> = ({ steps, currentStepIndex }) => {
           alignItems: "center",
         }}
       >
-        <Pressable
-          style={{
-            borderRadius: "100%",
-            borderWidth: 0,
-            borderColor: colors.primary,
-            padding: 2,
-            marginTop: Spacing.half,
-          }}
-          onPress={() => {
-            router.back();
-          }}
-        >
-          <BackIcon width={36} height={36} fill={colors.primary} />
-        </Pressable>
+        {currentStepIndex > 0 && (
+          <Pressable
+            style={{
+              borderRadius: "100%",
+              borderWidth: 0,
+              borderColor: colors.primary,
+              padding: 2,
+              marginTop: Spacing.half,
+            }}
+            onPress={() => {
+              router.back();
+            }}
+          >
+            <BackIcon width={36} height={36} fill={colors.primary} />
+          </Pressable>
+        )}
         <Text style={[styles.stepNameText, { color: colors.primaryText }]}>
           {steps[currentStepIndex]?.label}
         </Text>

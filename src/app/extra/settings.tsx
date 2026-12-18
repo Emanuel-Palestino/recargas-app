@@ -11,78 +11,56 @@ export default function Settings() {
   const [username, setUsername] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
-  const { AlertContainer, showAlert } = useAlert()
+  const { AlertContainer, showAlert } = useAlert();
 
   const handleUsernameChange = async () => {
     setLoading(true);
     try {
-      await storeUsername(username)
-      showAlert("Éxito", "Nombre de usuario guardado")
+      await storeUsername(username);
+      showAlert("Éxito", "Nombre de usuario guardado");
     } catch (error) {
-      console.error(error)
-      showAlert("Error", "No se pudo guardar el nombre de usuario")
+      console.error(error);
+      showAlert("Error", "No se pudo guardar el nombre de usuario");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
     getUsername().then((username) => {
       if (username) {
-        setUsername(username)
+        setUsername(username);
       }
-    })
-  }, [])
+    });
+  }, []);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior="padding"
-    >
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ThemedView style={styles.themedView}>
-        <Input
-          type="text"
-          label="Nombre de usuario"
-          value={username}
-          onChangeText={setUsername}
-          containerStyle={styles.inputGroup}
-        />
+        <Input type="text" label="Nombre de usuario" value={username} onChangeText={setUsername} />
 
-        <ThemedView style={styles.buttonContainer}>
-          <Button
-            text="Guardar usuario"
-            onClick={handleUsernameChange}
-            loading={loading}
-            disabled={loading}
-          />
-        </ThemedView>
+        <Button
+          text="Guardar usuario"
+          onClick={handleUsernameChange}
+          loading={loading}
+          disabled={loading}
+          size="sm"
+        />
 
         <ThemedView style={{ flex: 1 }} />
       </ThemedView>
       <AlertContainer />
-    </KeyboardAvoidingView >
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
-    flexDirection: "column",
   },
   themedView: {
     flex: 1,
-    alignItems: "flex-start",
-    rowGap: Spacing.three,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
   },
-  inputGroup: {
-    width: '100%',
-  },
-  buttonContainer: {
-    width: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-})
+});
